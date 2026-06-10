@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X, LogIn } from "lucide-react";
+import { Menu, X, LogIn, User } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 const navLinks = [
@@ -16,9 +16,12 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
+    setIsLoggedIn(localStorage.getItem("isLoggedIn") === "true");
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -73,11 +76,19 @@ export default function Navbar() {
 
           {/* CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <Link href="/login">
-              <Button variant="accent" size="sm" icon={LogIn}>
-                Masuk
-              </Button>
-            </Link>
+            {isLoggedIn ? (
+              <Link href="/dashboard/mahasiswa">
+                <Button variant="accent" size="sm" icon={User}>
+                  Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/login">
+                <Button variant="accent" size="sm" icon={LogIn}>
+                  Masuk
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Mobile toggle */}
@@ -105,11 +116,19 @@ export default function Navbar() {
                 </Link>
               ))}
               <div className="mt-3 px-4">
-                <Link href="/login" onClick={() => setMobileOpen(false)}>
-                  <Button variant="accent" size="md" icon={LogIn} className="w-full">
-                    Masuk
-                  </Button>
-                </Link>
+                {isLoggedIn ? (
+                  <Link href="/dashboard/mahasiswa" onClick={() => setMobileOpen(false)}>
+                    <Button variant="accent" size="md" icon={User} className="w-full">
+                      Dashboard
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link href="/login" onClick={() => setMobileOpen(false)}>
+                    <Button variant="accent" size="md" icon={LogIn} className="w-full">
+                      Masuk
+                    </Button>
+                  </Link>
+                )}
               </div>
             </div>
           </div>

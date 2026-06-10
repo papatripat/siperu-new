@@ -14,6 +14,8 @@ import {
   ChevronUp,
   AlertCircle,
   ArrowRight,
+  QrCode,
+  Download,
 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import Card, { CardHeader, CardTitle } from "@/components/ui/Card";
@@ -22,11 +24,14 @@ import Button from "@/components/ui/Button";
 import { mockBookings, mockUser } from "@/lib/mockData";
 import { STATUS_CONFIG } from "@/lib/constants";
 
-function TimelineTracker({ booking }) {
-  const [expanded, setExpanded] = useState(true);
+function TimelineTracker({ booking, initialExpanded = true }) {
+  const [expanded, setExpanded] = useState(initialExpanded);
+  const [ticketOpen, setTicketOpen] = useState(false);
+  const isApproved = booking.status === "approved";
 
   return (
-    <Card padding="p-0" className="overflow-hidden">
+    <>
+      <Card padding="p-0" className="overflow-hidden">
       {/* Header */}
       <button
         onClick={() => setExpanded(!expanded)}
@@ -50,6 +55,15 @@ function TimelineTracker({ booking }) {
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0 ml-2">
+          {isApproved && (
+            <div
+              onClick={(e) => { e.stopPropagation(); setTicketOpen(true); }}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-success-50 text-success-600 rounded-lg hover:bg-success-100 transition-colors text-xs font-bold"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              Lihat Tiket
+            </div>
+          )}
           <Badge status={booking.status} />
           {expanded ? (
             <ChevronUp className="w-4 h-4 text-gray-400" />
@@ -141,6 +155,66 @@ function TimelineTracker({ booking }) {
         </div>
       )}
     </Card>
+
+    {/* Ticket Modal */}
+    {ticketOpen && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-sm animate-fade-in" onClick={() => setTicketOpen(false)}>
+        <div className="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden animate-scale-in" onClick={e => e.stopPropagation()}>
+          <div className="bg-gradient-to-br from-navy-900 to-navy-700 p-6 text-center text-white relative">
+            <button className="absolute top-4 right-4 text-white/70 hover:text-white" onClick={() => setTicketOpen(false)}>
+              <XCircle className="w-5 h-5" />
+            </button>
+            <h3 className="text-xl font-bold mb-1">Tiket Peminjaman</h3>
+            <p className="text-navy-200 text-xs">Tunjukkan QR Code ini kepada satpam atau Admin Sarpras</p>
+          </div>
+          
+          <div className="p-6">
+            <div className="flex justify-center mb-6">
+              <div className="w-48 h-48 bg-white border-4 border-gray-100 rounded-xl flex items-center justify-center shadow-inner relative overflow-hidden">
+                <QrCode className="w-32 h-32 text-navy-950" />
+                <div className="absolute top-4 left-4 w-4 h-4 border-t-4 border-l-4 border-navy-900"></div>
+                <div className="absolute top-4 right-4 w-4 h-4 border-t-4 border-r-4 border-navy-900"></div>
+                <div className="absolute bottom-4 left-4 w-4 h-4 border-b-4 border-l-4 border-navy-900"></div>
+                <div className="absolute bottom-4 right-4 w-4 h-4 border-b-4 border-r-4 border-navy-900"></div>
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="text-center">
+                <p className="text-sm font-bold text-navy-950">{booking.activityName}</p>
+                <p className="text-xs text-gray-500 mt-1">{booking.requester?.name} - {booking.organization}</p>
+              </div>
+              
+              <div className="h-px w-full border-t border-dashed border-gray-200"></div>
+              
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p className="text-xs text-gray-400 mb-0.5">Ruangan</p>
+                  <p className="font-semibold text-navy-950">{booking.room.name}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-400 mb-0.5">Tanggal</p>
+                  <p className="font-semibold text-navy-950">{booking.date}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-400 mb-0.5">Waktu</p>
+                  <p className="font-semibold text-navy-950">{booking.timeStart} - {booking.timeEnd}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-400 mb-0.5">ID Booking</p>
+                  <p className="font-semibold text-navy-950 uppercase">{booking.id}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="mt-6">
+              <Button className="w-full" icon={Download}>Unduh Tiket (PDF)</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+  </>
   );
 }
 
@@ -198,7 +272,7 @@ export default function MahasiswaDashboard() {
               label: "Bantuan",
               color: "text-success-600",
               bg: "bg-success-100",
-              href: "#",
+              href: "/dashboard/mahasiswa/bantuan",
             },
           ].map((action) => (
             <Link key={action.label} href={action.href}>
@@ -249,33 +323,7 @@ export default function MahasiswaDashboard() {
           </CardHeader>
           <div className="space-y-2.5">
             {mockBookings.slice(0, 5).map((booking) => (
-              <Card
-                key={booking.id}
-                padding="p-4"
-                hover
-                className="cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center shrink-0">
-                    <Building2 className="w-5 h-5 text-gray-400" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-navy-950 truncate">
-                      {booking.activityName}
-                    </p>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-gray-400">
-                        {booking.room.name}
-                      </span>
-                      <span className="text-xs text-gray-300">•</span>
-                      <span className="text-xs text-gray-400">
-                        {booking.date}
-                      </span>
-                    </div>
-                  </div>
-                  <Badge status={booking.status} />
-                </div>
-              </Card>
+              <TimelineTracker key={booking.id} booking={booking} initialExpanded={false} />
             ))}
           </div>
         </div>

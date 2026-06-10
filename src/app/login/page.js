@@ -19,6 +19,7 @@ export default function LoginPage() {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
+      localStorage.setItem("isLoggedIn", "true");
       if (role === "mahasiswa") {
         router.push("/dashboard/mahasiswa");
       } else {
@@ -137,10 +138,9 @@ export default function LoginPage() {
                 onClick={() => setRole(r.key)}
                 className={`
                   flex-1 py-2 text-sm font-medium rounded-md transition-all duration-200
-                  ${
-                    role === r.key
-                      ? "bg-white text-navy-950 shadow-sm"
-                      : "text-gray-500 hover:text-gray-700"
+                  ${role === r.key
+                    ? "bg-white text-navy-950 shadow-sm"
+                    : "text-gray-500 hover:text-gray-700"
                   }
                 `}
               >

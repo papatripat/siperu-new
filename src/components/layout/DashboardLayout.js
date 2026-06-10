@@ -86,21 +86,22 @@ export default function DashboardLayout({
 
         {/* User section */}
         <div className="px-3 py-4 border-t border-navy-800">
-          <div className="flex items-center gap-3 px-3 py-2">
-            <div className="w-8 h-8 rounded-full bg-navy-700 flex items-center justify-center text-xs font-bold text-yellow-400">
+          <Link href="/dashboard/mahasiswa/profile" className="flex items-center gap-3 px-3 py-2 hover:bg-navy-900 rounded-lg transition-colors group">
+            <div className="w-8 h-8 rounded-full bg-navy-700 flex items-center justify-center text-xs font-bold text-yellow-400 group-hover:bg-navy-600 transition-colors">
               {user.name?.charAt(0) || "U"}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">
+              <p className="text-sm font-medium truncate group-hover:text-white transition-colors">
                 {user.name || "User"}
               </p>
               <p className="text-[11px] text-navy-400 truncate">
                 {user.npm || user.nip || ""}
               </p>
             </div>
-          </div>
+          </Link>
           <Link
             href="/"
+            onClick={() => localStorage.removeItem("isLoggedIn")}
             className="flex items-center gap-3 px-3 py-2 mt-1 rounded-lg text-sm
               text-navy-400 hover:bg-navy-900 hover:text-white transition-all duration-200"
           >
@@ -133,9 +134,9 @@ export default function DashboardLayout({
                 <Bell className="w-5 h-5 text-gray-600" />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-danger-500 rounded-full" />
               </button>
-              <div className="w-8 h-8 rounded-full bg-navy-100 flex items-center justify-center text-xs font-bold text-navy-700">
+              <Link href="/dashboard/mahasiswa/profile" className="w-8 h-8 rounded-full bg-navy-100 flex items-center justify-center text-xs font-bold text-navy-700 hover:bg-navy-200 transition-colors">
                 {user.name?.charAt(0) || "U"}
-              </div>
+              </Link>
             </div>
           </div>
         </header>
@@ -175,11 +176,14 @@ export default function DashboardLayout({
               );
             })}
             <Link
-              href="/login"
-              className="flex flex-col items-center gap-0.5 py-1.5 px-3 text-gray-400 hover:text-gray-600 transition-colors"
+              href="/dashboard/mahasiswa/profile"
+              className={`flex flex-col items-center gap-0.5 py-1.5 px-3 transition-colors ${pathname === '/dashboard/mahasiswa/profile' ? 'text-navy-900' : 'text-gray-400 hover:text-gray-600'}`}
             >
-              <User className="w-5 h-5" />
+              <User className={`w-5 h-5 ${pathname === '/dashboard/mahasiswa/profile' ? 'text-navy-900' : ''}`} />
               <span className="text-[10px] font-medium">Profil</span>
+              {pathname === '/dashboard/mahasiswa/profile' && (
+                 <div className="w-1 h-1 rounded-full bg-yellow-500 mt-0.5" />
+              )}
             </Link>
           </div>
         </nav>
